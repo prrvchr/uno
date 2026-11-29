@@ -44,7 +44,7 @@ from ...configuration import g_identifier
 
 
 class LogWindow():
-    def __init__(self, ctx, parent, handler, listener, name, possize, title, enabled, roller):
+    def __init__(self, ctx, parent, handler, listener, name, possize, title, roller):
         self._ctx = ctx
         self._length = 0
         if parent:
@@ -66,8 +66,8 @@ class LogWindow():
             setWindowPosSize(ctx, window, self._window, possize)
             self._window.addWindowListener(Layout(self._window, **self._getLayouts()))
             self._frame.setTitle(title)
-        self._getLogInfo().Model.Enabled = enabled
-        self._getClearLog().Model.Enabled = roller
+        self._getLogInfo().Model.Enabled = roller is not None
+        self._getClearLog().Model.Enabled = roller is True
         self._window.setVisible(True)
         window.setVisible(True)
 
@@ -89,7 +89,9 @@ class LogWindow():
             return self._dialog.execute()
         return 0
 
-    def initLogger(self, text):
+    def initLogger(self, roller, text):
+        self.enableClearLog(roller is True)
+        self.enableLogInfo(roller is not None)
         control = self._getLogger()
         control.Text = text
         self._length = len(text)
@@ -111,8 +113,12 @@ class LogWindow():
     def enableLogInfo(self, enabled):
         self._getLogInfo().Model.Enabled = enabled
 
+    def enableClearLog(self, enabled):
+        self._getClearLog().Model.Enabled = enabled
+
     def enableButtons(self, enabled):
         self._getLogInfo().Model.Enabled = enabled
+        self._getClearLog().Model.Enabled = enabled
         self._getCloseLog().Model.Enabled = enabled
 
     def close(self, runnable):
@@ -142,6 +148,7 @@ class LogWindow():
 
     def _getLefts(self):
         yield self._getLogInfo()
+        yield self._getClearLog()
 
     def _refreshLog(self, control):
         selection = uno.createUnoStruct('com.sun.star.awt.Selection', self._length, self._length)

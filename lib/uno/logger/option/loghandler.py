@@ -50,10 +50,13 @@ class WindowHandler(unohelper.Base,
                 self._manager.enableLogger(event.Source.State)
                 handled = True
             elif method == 'ConsoleHandler':
-                self._manager.toggleHandler(1)
+                self._manager.toggleHandler(0)
                 handled = True
             elif method == 'FileHandler':
-                self._manager.toggleHandler(2)
+                self._manager.toggleHandler(1)
+                handled = True
+            elif method == 'ToggleRoller':
+                self._manager.toggleRoller(event.Source.State)
                 handled = True
             elif method == 'ViewLog':
                 self._manager.viewLog()
@@ -70,5 +73,6 @@ class WindowHandler(unohelper.Base,
                 'EnableLogger',
                 'ConsoleHandler',
                 'FileHandler',
+                'ToggleRoller',
                 'ViewLog',
                 'SetLevel')

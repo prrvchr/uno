@@ -35,6 +35,7 @@ from ..unotool import getPathSubstitution
 from ..unotool import getResourceLocation
 
 from ..config.configuration import g_folderlog
+from ..config.configuration import g_roller
 
 from ..configuration import g_basename
 from ..configuration import g_defaultlog
@@ -58,9 +59,12 @@ def getLoggerUrl(ctx, name):
     setting = getConfiguration(ctx, '/org.openoffice.Office.Logging/Settings')
     if setting.hasByName(name):
         logger = setting.getByName(name)
-        if logger.DefaultHandler == 'com.sun.star.logging.FileHandler':
+        handler = logger.DefaultHandler
+        if handler == 'com.sun.star.logging.FileHandler':
             return getLoggerHandlerUrl(ctx, logger, name), False
-    return getRollerHandlerUrl(ctx, name), True
+        if handler == g_roller:
+            return getRollerHandlerUrl(ctx, name), True
+    return None, None
 
 
 def getLoggerHandlerUrl(ctx, logger, name):

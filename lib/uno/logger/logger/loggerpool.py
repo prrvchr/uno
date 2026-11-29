@@ -34,6 +34,8 @@ from com.sun.star.logging import XLoggerPool2  # @UnresolvedImport
 
 from .logger import Logger
 
+from ..unotool import createService
+from ..unotool import getPropertyValueSet
 from ..unotool import getStringResourceWithLocation
 
 from threading import Lock
@@ -51,6 +53,7 @@ class LoggerPool(unohelper.Base,
     # FIXME: for the Logger, the modify listener is global
     _loggers = {}
     _resolvers = {}
+    _handlers = {}
     _lock = Lock()
 
     # XLoggerPool

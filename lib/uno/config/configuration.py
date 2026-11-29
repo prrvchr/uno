@@ -28,6 +28,7 @@
 """
 
 from ..configuration import g_extension
+from ..configuration import g_identifier
 
 
 g_sep = '/'
@@ -42,6 +43,9 @@ g_setup = f'{g_extension}.Setup'
 
 # Logger frame and Job name
 g_logger = f'{g_extension}.Logger'
+
+# RollerHandler service
+g_roller = f'{g_identifier}.RollerHandler'
 
 # Replicator frame and Job name
 g_replicator = f'{g_extension}.Replicator'

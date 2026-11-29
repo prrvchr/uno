@@ -59,28 +59,44 @@ import traceback
 
 
 class LogModel():
-    def __init__(self, ctx, logger, name):
+    def __init__(self, ctx, listener, logger):
         self._ctx = ctx
-        self._name = name
+        self._name = logger.Name
+        self._listener = listener
         self._sf = getSimpleFile(ctx)
         self._logger = LogWrapper(ctx, basename='Logger', logger=logger)
         self._config = getConfiguration(ctx, g_identifier, True)
+        self._logconfig = getConfiguration(ctx, f'/org.openoffice.Office.Logging/Settings/{logger.Name}')
+        self._logconfig.addChangesListener(self._listener)
         self._url, self._roller = getLoggerUrl(ctx, logger.Name)
 
 # Public getter method
     def getViewData(self):
-        return self._getLogPosSize(), self._getTitle(), self._isLoggerLoaded(), self._roller
+        return self._getLogPosSize(), self.getTitle(), self._roller
 
-    def getLoggerContent(self, url=None):
-        target = url or self._url
-        if target and self._sf.exists(target):
-            return getStreamSequence(self._sf.openFileRead(target)).value.decode('utf-8')
-        return ''
+    def getLoggerData(self):
+        if self._url and self._sf.exists(self._url):
+            return self._roller, getStreamSequence(self._sf.openFileRead(self._url)).value.decode('utf-8')
+        return self._roller, ''
+
+    def getTitle(self):
+        url = self._url if self._url else "no Logger"
+        return f'{self._name} - {url}'
 
 # Public setter method
+    def refreshUrl(self):
+        self._url, self._roller = getLoggerUrl(self._ctx, self._name)
+
     def clearLogger(self):
         if self._roller and self._url and self._sf.exists(self._url):
             self._sf.kill(self._url)
+
+    def removeLogHandler(self, handler):
+        self._logger.removeLogHandler(handler)
+
+    def removeChangeListener(self):
+        self._logconfig.removeChangesListener(self._listener)
+        self._listener = None
 
     def savePosSize(self, possize):
         loggers = self._config.getByName('LogPosSizes')
@@ -134,10 +150,6 @@ class LogModel():
         if loggers.hasByName(self._name):
             return Rectangle(*loggers.getByName(self._name).getPropertyValue('LogPosSize'))
         return Rectangle(-1, -1, -1, -1)
-
-    def _getTitle(self):
-        url = self._url if self._url else "no Logger"
-        return f'{self._name} - {url}'
 
     def _isLoggerLoaded(self):
         return self._url is not None

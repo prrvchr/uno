@@ -150,16 +150,12 @@ class ViewHandler(BaseHandler):
         self._scheduled = False
         self._timer = None
 
+    def setHead(self):
+        self._publish(self._formatter.getHead())
+
     def publish(self, record):
         if self._level <= record.Level < OFF and self._callback:
-            msg = self._formatter.format(record)
-            with self._lock:
-                self._buffer.append(msg)
-                if not self._scheduled:
-                    self._scheduled = True
-                    self._timer = Timer(self._delay, self._scheduleAsync)
-                    self._timer.daemon = True
-                    self._timer.start()
+            self._publish(self._formatter.format(record))
             return True
         return False
 
@@ -179,6 +175,15 @@ class ViewHandler(BaseHandler):
                 self._timer.cancel()
                 self._timer = None
         super().dispose()
+
+    def _publish(self, msg):
+        with self._lock:
+            self._buffer.append(msg)
+            if not self._scheduled:
+                self._scheduled = True
+                self._timer = Timer(self._delay, self._scheduleAsync)
+                self._timer.daemon = True
+                self._timer.start()
 
     def _scheduleAsync(self):
         if self._callback:

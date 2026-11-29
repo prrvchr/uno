@@ -95,9 +95,15 @@ class LogManager():
         self._view.enableLogger(enabled)
 
     def toggleHandler(self, index):
+        enabled = bool(index)
         if self._update:
-            self._model.toggleHandler(self._view.getLogger(), index)
-        self._view.enableViewer(index == 2)
+            self._model.toggleHandler(self._view.getLogger(), index, self._view.getRollerHandler())
+        self._view.enableRoller(enabled)
+        self._view.enableViewer(enabled)
+
+    def toggleRoller(self, state):
+        if self._update:
+            self._model.toggleHandler(self._view.getLogger(), 1, state)
 
     def setLevel(self, level):
         if self._update:

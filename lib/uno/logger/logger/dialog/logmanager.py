@@ -37,9 +37,9 @@ from .loghandler import CloseListener
 
 from .loghandler import WindowHandler
 
-from ..listener import LoggerListener
-
 from ..loghandler import ViewHandler
+
+from ...unotool.changelistener import ChangesListener
 
 from ...unotool import notifyDispatch
 
@@ -50,12 +50,10 @@ class LogManager():
         self._source = source
         self._disposed = False
         self._dispatch = dispatch
-        self._model = LogModel(ctx, logger, name)
+        self._model = LogModel(ctx, ChangesListener(self.changed), logger)
         self._listener = CloseListener(self)
         self._view = LogWindow(ctx, parent, WindowHandler(self), self._listener, name, *self._model.getViewData())
-        self._mlistener = LoggerListener(self.refresh)
-        logger.addModifyListener(self._mlistener)
-        self._view.initLogger(self._model.getLoggerContent())
+        self._view.initLogger(*self._model.getLoggerData())
         self._handler = ViewHandler(ctx, self.publish)
         logger.addLogHandler(self._handler)
 
@@ -64,12 +62,10 @@ class LogManager():
             return
         self._view.updateLogger(text)
 
-    def refresh(self):
+    def changed(self, _event):
+        print("LogManger.changed() 1")
         if self._disposed:
             return
-        url = self._model.refreshUrl()
-        self._view.setUrl(url)
-        self._view.initLogger(self._model.getLoggerContent())
 
 # XCloseListener
     def queryClosing(self, _source, _ownership):
@@ -78,6 +74,7 @@ class LogManager():
 
     def notifyClosing(self, source):
         source.removeCloseListener(self._listener)
+        self._listener = None
         self._view.dispose()
 
     def logInfos(self):
@@ -85,7 +82,8 @@ class LogManager():
 
     def clearLog(self):
         self._model.clearLogger()
-        self._view.initLogger('')
+        self._view.initLogger(*self._model.getLoggerData())
+        self._handler.setHead()
 
     def closeLog(self):
         self._disposed = True
@@ -98,8 +96,9 @@ class LogManager():
 
     def _dispose(self):
         self._view.enableButtons(False)
-        self._logger.removeLogHandler(self._handler)
-        self._logger.removeModifyListener(self._mlistener)
+        self._model.removeLogHandler(self._handler)
+        self._handler = None
+        self._model.removeChangeListener()
         self._model.savePosSize(self._view.getWindowPosSize())
         if self._dispatch:
             notifyDispatch(self._source, self._dispatch)

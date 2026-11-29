@@ -50,6 +50,9 @@ class LogWindow():
     def getLogLevel(self):
         return self._getLevel().getSelectedItemPos()
 
+    def getRollerHandler(self):
+        return self._getRollerHandler().State
+
 # LogWindow setter methods
     def dispose(self):
         if self._layout:
@@ -72,23 +75,28 @@ class LogWindow():
     def updateLoggers(self, loggers):
         self._getLoggers().Model.StringItemList = loggers
 
-    def setLogSetting(self, enabled, level, index):
-        self._getHandler(index).State = 1
+    def setLogSetting(self, enabled, level, index, roller):
+        self._getHandler(index + 1).State = 1
+        self._getRollerHandler().State = int(roller)
         self._getLevel().selectItemPos(level, True)
         self.enableLogger(enabled)
 
     def enableViewer(self, enabled):
         self._getViewer().Model.Enabled = enabled
 
+    def enableRoller(self, enabled):
+        self._getRollerHandler().Model.Enabled = enabled
+
     def enableLogger(self, enabled):
         self._getLogger().State = int(enabled)
         self._getLevelLabel().Model.Enabled = enabled
         self._getLevel().Model.Enabled = enabled
         self._getConsoleHandler().Model.Enabled = enabled
-        self._getOutputLabel().Model.Enabled = enabled
         control = self._getFileHandler()
         control.Model.Enabled = enabled
-        self.enableViewer(enabled and control.State)
+        isfile = enabled and control.State
+        self._getRollerHandler().Model.Enabled = isfile
+        self.enableViewer(isfile)
 
     def _getLayouts(self):
         return {'horizontals': self._getHorizontals(),
@@ -112,17 +120,17 @@ class LogWindow():
     def _getLogger(self):
         return self._window.getControl('CheckBox1')
 
-    def _getOutputLabel(self):
-        return self._window.getControl('Label2')
+    def _getRollerHandler(self):
+        return self._window.getControl('CheckBox2')
 
     def _getLevelLabel(self):
-        return self._window.getControl('Label3')
+        return self._window.getControl('Label2')
 
     def _getLevel(self):
         return self._window.getControl('ListBox2')
 
     def _getHandler(self, index):
-        return self._window.getControl('OptionButton%s' % index)
+        return self._window.getControl(f'OptionButton{index}')
 
     def _getConsoleHandler(self):
         return self._window.getControl('OptionButton1')
