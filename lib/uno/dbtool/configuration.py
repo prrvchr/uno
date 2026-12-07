@@ -42,3 +42,4 @@ g_drvinfos = {'AutoIncrementCreation': lambda x: x.Value,
 
 g_catalog = 'PUBLIC'
 g_schema = 'PUBLIC'
+g_dotcode = 183
