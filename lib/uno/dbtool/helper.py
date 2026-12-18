@@ -651,6 +651,8 @@ def getCreateTableInfos(connection, *options):
 
 def createViews(views, items):
     for catalog, schema, name, command, option in items:
+        if views.hasByName(f'{catalog}.{schema}.{name}'):
+            continue
         view = views.createDataDescriptor()
         view.setPropertyValue('CatalogName', catalog)
         view.setPropertyValue('SchemaName', schema)

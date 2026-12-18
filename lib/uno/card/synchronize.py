@@ -50,17 +50,17 @@ class Synchronize(Task):
         self._database = None
         self._provider = None
         self.total = 3
+        size = len(self._users)
         self._card = {'users': 0, 'pages': 0, 'count': 0}
         self._group = {'users': 0, 'pages': 0, 'count': 0}
-        self._resources = {1: Resource(10101),
-                           2: Resource(10102),
-                           4: Resource(10204),
-                           5: Resource(10103),
-                           6: Resource(10206)}
-        self.steps = self._getSteps(ctx)
+        self._resources = {1: Resource(10101, lambda _: (size, )),
+                           2: Resource(10102, lambda x: (x.total, )),
+                           4: Resource(10104),
+                           5: Resource(10105),
+                           6: Resource(10106)}
+        self.steps = self._getSteps(ctx, size)
 
-    def _getSteps(self, ctx):
-        size = len(self._users)
+    def _getSteps(self, ctx, size):
         yield self._getStepGetStepCount(ctx, size)
         yield from self._getSubSteps()
         yield self.getStepFinalize()
