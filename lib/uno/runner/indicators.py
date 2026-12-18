@@ -83,7 +83,7 @@ class Indicators():
             indicator.setValue(value)
 
     def end(self):
-        if self._cancel.isDisposed():
-            return
-        for indicator in self._indicators:
-            indicator.end()
+        if not self._cancel.isDisposed():
+            for indicator in self._indicators:
+                indicator.end()
+        self._indicators.clear()
