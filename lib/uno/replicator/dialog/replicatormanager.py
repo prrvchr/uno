@@ -76,6 +76,7 @@ class ReplicatorManager():
             self._pending = False
             self._cancel = Cancel()
             self._timer = None
+            self._indicator = None
             self._closelistener = CloseListener(ctx, self)
             self._terminatelistener = TerminateListener(ctx, self)
             self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
@@ -132,7 +133,9 @@ class ReplicatorManager():
 
     def onReplicatorEnd(self, success=True, _error=None):
         self._running = False
-        self._view.resetIndicator()
+        if self._indicator:
+            self._view.resetIndicator(self._indicator)
+            self._indicator = None
         if self._cancel.isSet():
             self._close()
         else:
@@ -159,9 +162,9 @@ class ReplicatorManager():
         self._running = True
         self._cancelTimer()
         self._view.setLabelState(self._model.getLabelState(1))
-        indicator = self._view.getIndicator()
+        self._indicator = self._view.getIndicator()
         task = Synchronize(self._ctx, self.onReplicatorEnd, self._logger)
-        runner = Runner(self._ctx, task, self._cancel, indicator, self._logger)
+        runner = Runner(self._ctx, task, self._cancel, self._indicator, self._logger)
         runner.start()
 
     def _close(self):

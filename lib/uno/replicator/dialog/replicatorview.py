@@ -51,10 +51,9 @@ class ReplicatorView():
         # XXX: setComponent is needed if we want a StatusIndicator at the bottom
         self._frame.setComponent(self._window, None)
         self._frame.addCloseListener(listener)
-        setWindowPosSize(ctx, window, self._window, possize)
         self._layout = Layout(self._window, **self._getLayouts())
-        # self._indicator = Indicator(ctx, self._frame, self._layout)
-        self._indicator = Indicator(frame=self._frame, height=self._window.getPosSize().Height)
+        self._indicator = Indicator(self._frame, self._layout)
+        setWindowPosSize(ctx, window, self._window, possize)
         self._window.addWindowListener(self._layout)
         self._getShow().State = int(show)
         self._frame.setTitle(title)
@@ -70,7 +69,6 @@ class ReplicatorView():
         return self._frame.getContainerWindow()
 
     def getIndicator(self):
-        self._layout.setSuspended(True)
         return self._indicator.createIndicator()
 
     def getViewData(self):
@@ -81,15 +79,17 @@ class ReplicatorView():
         if self._getShow().State:
             self._frame.getContainerWindow().toFront()
 
-    def resetIndicator(self):
-        self._indicator.resetIndicator()
-        self._layout.setSuspended(False, resize=True)
+    def resetIndicator(self, indicator):
+        self._indicator.resetIndicator(indicator)
 
     def close(self):
         self._frame.close(True)
 
     def dispose(self):
         print("ReplicatorView.dispose()")
+        if self._indicator:
+            self._indicator.dispose()
+            self._indicator = None
         if self._layout:
             self._layout.dispose()
             self._layout = None
