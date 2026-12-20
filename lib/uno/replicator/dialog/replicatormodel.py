@@ -59,8 +59,8 @@ class ReplicatorModel():
     def getViewData(self):
         return self._getDialogPosition(), self._show, self._getDialogTitle()
 
-    def getDelay(self):
-        return self._config.getByHierarchicalName('Replicator/Delay')
+    def getTimeout(self):
+        return self._config.getByHierarchicalName('Replicator/Timeout')
 
     def getLabelState(self, state):
         return self._getLabelState(state)

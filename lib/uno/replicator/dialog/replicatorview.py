@@ -51,9 +51,10 @@ class ReplicatorView():
         # XXX: setComponent is needed if we want a StatusIndicator at the bottom
         self._frame.setComponent(self._window, None)
         self._frame.addCloseListener(listener)
-        self._indicator = Indicator(frame=self._frame, height=self._window.getPosSize().Height)
         setWindowPosSize(ctx, window, self._window, possize)
         self._layout = Layout(self._window, **self._getLayouts())
+        # self._indicator = Indicator(ctx, self._frame, self._layout)
+        self._indicator = Indicator(frame=self._frame, height=self._window.getPosSize().Height)
         self._window.addWindowListener(self._layout)
         self._getShow().State = int(show)
         self._frame.setTitle(title)

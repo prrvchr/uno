@@ -71,16 +71,16 @@ class ReplicatorManager():
             self._job = job
             self._dispatch = dispatch
             self._model = ReplicatorModel(ctx)
+            self._owner = False
             self._running = False
             self._pending = False
             self._cancel = Cancel()
             self._timer = None
-            self._owner = None
-            self._clistener = CloseListener(ctx, self)
-            self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._clistener, *self._model.getViewData())
+            self._closelistener = CloseListener(ctx, self)
+            self._terminatelistener = TerminateListener(ctx, self)
+            self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
             self._logger = LogWrapper(ctx, g_synclog)
-            self._tlistener = TerminateListener(ctx, self)
-            getDesktop(ctx).addTerminateListener(self._tlistener)
+            getDesktop(ctx).addTerminateListener(self._terminatelistener)
             self._callback = CallBack(self._startReplicator)
             self._asyncCall = getCallBack(ctx)
             self._startReplicator()
@@ -106,9 +106,9 @@ class ReplicatorManager():
         self._dispose()
 
     def notifyClosing(self, source):
-        source.removeCloseListener(self._clistener)
+        source.removeCloseListener(self._closelistener)
         desktop = getDesktop(self._ctx)
-        desktop.removeTerminateListener(self._tlistener)
+        desktop.removeTerminateListener(self._terminatelistener)
         self._view.dispose()
         if self._owner:
             self._asyncCall.addCallback(CallBack(desktop.terminate), None)
@@ -144,7 +144,7 @@ class ReplicatorManager():
                 self._pending = False
                 self._call()
             elif Users().hasSession():
-                self._timer = Timer(self._model.getDelay(), self._call)
+                self._timer = Timer(self._model.getTimeout(), self._call)
                 self._timer.daemon = True
                 self._timer.start()
             else:
@@ -171,11 +171,11 @@ class ReplicatorManager():
         if self._cancel.isSet():
             return
         self._cancel.set()
+        self._view.enableButtons(False)
         self._view.setLabelState(self._model.getLabelState(2))
         self._cancelTimer()
 
     def _dispose(self):
-        self._view.enableButtons(False)
         self._model.savePosSize(self._view.getWindowPosSize())
         self._model.saveSetting(self._view.getViewData())
         if self._job:
