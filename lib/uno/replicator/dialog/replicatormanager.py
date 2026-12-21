@@ -27,6 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+from com.sun.star.logging.LogLevel import INFO
+
 from com.sun.star.frame import TerminationVetoException
 
 from com.sun.star.util import CloseVetoException
@@ -59,10 +61,12 @@ from ...logger.helper import showLogger
 
 from ...unotool.helper import getCallBack
 from ...unotool.helper import getDesktop
+from ...unotool.helper import getWindowPosSize
 
 from ...configuration import g_synclog
 
 from threading import Timer
+import traceback
 
 
 class ReplicatorManager():
@@ -80,16 +84,17 @@ class ReplicatorManager():
             self._closelistener = CloseListener(ctx, self)
             self._terminatelistener = TerminateListener(ctx, self)
             self._view = ReplicatorView(ctx, ReplicatorHandler(ctx, self), self._closelistener, *self._model.getViewData())
-            self._logger = LogWrapper(ctx, g_synclog)
+            self._logger = LogWrapper(ctx, g_synclog, 'Replicator')
             getDesktop(ctx).addTerminateListener(self._terminatelistener)
             self._callback = CallBack(self._startReplicator)
             self._asyncCall = getCallBack(ctx)
+            self._logger.logr(INFO, 10101)
             self._startReplicator()
 
     def wakeUp(self):
-        self._view.toFront()
         if self._cancel.isSet():
             return
+        self._view.toFront()
         if self._running:
             # A replication is already running, we are requesting
             # an immediate follow-on process upon its completion.
@@ -179,7 +184,8 @@ class ReplicatorManager():
         self._cancelTimer()
 
     def _dispose(self):
-        self._model.savePosSize(self._view.getWindowPosSize())
+        self._logger.logr(INFO, 10201)
+        self._model.savePosSize(getWindowPosSize(self._view.getWindow()))
         self._model.saveSetting(self._view.getViewData())
         if self._job:
             self._job.removeManager()

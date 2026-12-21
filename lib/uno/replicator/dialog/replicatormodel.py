@@ -67,7 +67,7 @@ class ReplicatorModel():
 
 # ReplicatorModel setter methods
     def savePosSize(self, possize):
-        saveWindowPosSize(self._config, self._config.Replicator, possize)
+        saveWindowPosSize(self._config, possize, 'Replicator')
 
     def saveSetting(self, show):
         if show != self._show:

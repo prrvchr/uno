@@ -34,7 +34,6 @@ from ...unotool.layout import Layout
 
 from ...unotool.helper import getContainerWindow
 from ...unotool.helper import getTopWindow
-from ...unotool.helper import getWindowPosSize
 from ...unotool.helper import setWindowPosSize
 
 from ...config.configuration import g_replicator
@@ -61,10 +60,6 @@ class ReplicatorView():
         window.setVisible(True)
 
 # ReplicatorView getter methods
-    def getWindowPosSize(self):
-        window = self._frame.getContainerWindow()
-        return getWindowPosSize(window)
-
     def getWindow(self):
         return self._frame.getContainerWindow()
 
