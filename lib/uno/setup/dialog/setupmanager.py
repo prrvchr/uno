@@ -27,8 +27,6 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from com.sun.star.frame import TerminationVetoException
-
 from com.sun.star.util import CloseVetoException
 
 from .setupmodel import SetupModel
@@ -44,20 +42,15 @@ from ...config.configuration import State
 
 from ...runner.cancel import Cancel
 
-from ...unotool.callback import CallBack
-
-from ...unotool.jobmanager import JobManager
-
 from ...unotool.transferable import Factory as Transferable
 
-from ...unotool.helper import getCallBack
 from ...unotool.helper import getSystemClipboard
 from ...unotool.helper import notifyDispatch
 
 
-class SetupManager(JobManager):
+class SetupManager():
     def __init__(self, ctx, job, /, database=None, java=(), agent=(), python=False, extensions=None, *, dispatch=None, mode=None, parent=None, state=None):  # noqa
-        super().__init__(ctx)
+        self._ctx = ctx
         self._job = job
         self._dispatch = dispatch
         self._cancel = Cancel()
@@ -87,6 +80,9 @@ class SetupManager(JobManager):
 
     def dispose(self):
         self._view.dispose()
+
+    def wakeUp(self):
+        self._view.toFront()
 
     def _buildSteps(self) -> list:
         steps = []
@@ -120,31 +116,16 @@ class SetupManager(JobManager):
                 self._running = False
                 self._close()
 
-# ManagerJob methods
-    def wakeUp(self):
-        self._view.toFront()
-
-    def terminate(self, desktop):
-        self._shutDown()
-        if self._running:
-            self._desktop = desktop
-            raise TerminationVetoException("Replication in progress", self._job)
-        self._close()
-
 # XCloseListener
-    def queryClosing(self, _source, _ownership):
+    def queryClosing(self, _source, ownership):
         self._cancel.set(disposed=True)
-        if self._running:
+        if not ownership and self._running:
             raise CloseVetoException()
         self._dispose()
 
     def notifyClosing(self, source):
         source.removeCloseListener(self._listener)
         self._view.dispose()
-        if self._desktop:
-            desktop = self._desktop
-            self._desktop = None
-            getCallBack(self._ctx).addCallback(CallBack(desktop.terminate), None)
 
     def copy(self):
         transferable = Transferable(self._ctx).getByString(self._view.getTraceBack())
