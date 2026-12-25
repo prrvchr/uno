@@ -69,7 +69,7 @@ class DataSource():
         logger.logr(INFO, 50101)
         self._ctx = ctx
         self._maps = {}
-        database = DataBase(ctx, logger)
+        database = DataBase(ctx, logger=logger)
         provider = Provider(ctx, database, source)
         self._users = Users()
         self._database = database
